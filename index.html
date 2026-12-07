@@ -3079,16 +3079,74 @@
       </div>
       <div class="form-group" style="grid-column: 1 / -1;">
         <label data-en="Amount (DH)" data-ar="المبلغ (درهم)">Amount (DH)</label>
-        <input type="number" id="reminderAmount" min="0" step="any">
+        <input type="number" id="reminderAmount" min="0" step="any" oninput="updateReminderAllocationPreview()">
       </div>
       <div class="form-group" style="grid-column: 1 / -1;">
         <label data-en="Note (optional)" data-ar="ملاحظة (اختياري)">Note (optional)</label>
         <input type="text" id="reminderNote" placeholder="N° cheque, beneficiaire, ...">
       </div>
+
+      <!-- Expense Responsibility / Partnership Allocation -->
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label data-en="Expense Category / Partnership Responsibility" data-ar="تصنيف المصروف / مسؤولية الشراكة" data-fr="Responsabilité Partenariat">Expense Category / Partnership Responsibility</label>
+        <select id="reminderResponsibility" onchange="onReminderResponsibilityChange()">
+          <option value="all" data-en="👥 Shared by All Stakeholders (Investor 25% · Partner 1 37.5% · Partner 2 37.5%)" data-ar="👥 نعم — يتحمله الجميع (المستثمر 25% · الشريك الأول 37.5% · الشريك الثاني 37.5%)">👥 Yes — All Stakeholders (Investor 25% · Partner 1 37.5% · Partner 2 37.5%)</option>
+          <option value="partners" data-en="🤝 Partners Only — Investor Excluded (Partner 1 50% · Partner 2 50% · Investor 0 DH)" data-ar="🤝 لا — الشركاء فقط (معفي منه المستثمر تماماً 0 درهم · الشريك الأول 50% · الشريك الثاني 50%)">🤝 No — Partners Only (Investor Excluded: 0 DH · Partners 50%/50%)</option>
+          <option value="custom" data-en="⚙️ Custom Allocation (Define Exact %)" data-ar="⚙️ توزيع مخصص (تحديد النسب المئوية)">⚙️ Custom Allocation (Define Exact %)</option>
+        </select>
+        <div style="font-size:11px;color:var(--text-faint);margin-top:4px" id="reminderRespExplanation">
+          <span data-en="Normal operating expenses shared by everyone. Deducted before investor 25% profit." data-ar="مصاريف تشغيلية عامة يتقاسمها الجميع وتخصم قبل حصة المستثمر.">Normal operating expenses shared by everyone. Deducted before investor 25% profit.</span>
+        </div>
+      </div>
+
+      <!-- Custom split percentage inputs -->
+      <div class="form-group" id="reminderCustomSplitWrap" style="grid-column: 1 / -1; display:none; background:var(--bg-elev); border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
+        <div style="font-size:12px; font-weight:700; color:var(--cyan); margin-bottom:8px" data-en="Define Stakeholder Percentages (Must total 100%):" data-ar="حدد نسب التحمل (المجموع يجب أن يساوي 100%):">Define Stakeholder Percentages:</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+          <div>
+            <label style="font-size:11px">💼 Investor %</label>
+            <input type="number" id="reminderCustomInvestor" min="0" max="100" step="any" value="25" oninput="updateReminderAllocationPreview()">
+          </div>
+          <div>
+            <label style="font-size:11px">👑 Partner 1 %</label>
+            <input type="number" id="reminderCustomPartner1" min="0" max="100" step="any" value="37.5" oninput="updateReminderAllocationPreview()">
+          </div>
+          <div>
+            <label style="font-size:11px">🤝 Partner 2 %</label>
+            <input type="number" id="reminderCustomPartner2" min="0" max="100" step="any" value="37.5" oninput="updateReminderAllocationPreview()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Allocation Preview Box -->
+      <div class="form-group" id="reminderAllocationPreviewWrap" style="grid-column: 1 / -1;">
+        <div class="allocation-preview-card">
+          <div class="allocation-preview-title">
+            <span>📊</span> <span data-en="Live Expense Allocation Preview" data-ar="معاينة فورية لتوزيع تكلفة المصروف">Live Expense Allocation Preview</span>
+          </div>
+          <div class="allocation-grid" id="reminderAllocationGrid">
+            <div class="alloc-col">
+              <div class="alloc-name">💼 Investor (25%)</div>
+              <div class="alloc-amt" id="remPrevInvAmt">0 DH</div>
+              <div class="alloc-tag" style="background:rgba(88,166,255,0.15);color:var(--cyan)" id="remPrevInvTag">25%</div>
+            </div>
+            <div class="alloc-col">
+              <div class="alloc-name">👑 Partner 1 (37.5%)</div>
+              <div class="alloc-amt" id="remPrevP1Amt">0 DH</div>
+              <div class="alloc-tag" style="background:rgba(212,165,68,0.15);color:var(--gold)" id="remPrevP1Tag">37.5%</div>
+            </div>
+            <div class="alloc-col">
+              <div class="alloc-name">🤝 Partner 2 (37.5%)</div>
+              <div class="alloc-amt" id="remPrevP2Amt">0 DH</div>
+              <div class="alloc-tag" style="background:rgba(46,160,67,0.15);color:var(--green)" id="remPrevP2Tag">37.5%</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeReminderModal()" data-en="Cancel" data-ar="إلغاء">Cancel</button>
-      <button class="btn btn-primary" onclick="saveReminder()" data-en="Save" data-ar="حفظ">Save</button>
+      <button class="btn btn-primary" onclick="saveReminder(this)" data-en="Save" data-ar="حفظ">Save</button>
     </div>
   </div>
 </div>
@@ -7615,6 +7673,7 @@ function renderReminderAlerts() {
           <div class="alert-meta">${dayText} · ${r.dueDate}${r.note ? ' · ' + r.note : ''}</div>
         </div>
         <div class="alert-amount">${fmt(r.amount)} DH</div>
+        <button class="btn btn-sm" onclick="openReminderModal('${r.id}')" title="${lang==='ar'?'تعديل':'Edit'}">✏️</button>
         <button class="btn btn-sm btn-primary" onclick="markReminderPaid('${r.id}')">
           ✓ <span data-en="Paid" data-ar="مخلص">Paid</span>
         </button>
@@ -7635,6 +7694,96 @@ function updateReminderBadge() {
   }
 }
 
+function onReminderResponsibilityChange() {
+  const resp = (document.getElementById('reminderResponsibility') || {}).value || 'all';
+  const customWrap = document.getElementById('reminderCustomSplitWrap');
+  const expEl = document.getElementById('reminderRespExplanation');
+  if (customWrap) customWrap.style.display = (resp === 'custom') ? '' : 'none';
+
+  if (expEl) {
+    if (resp === 'partners') {
+      expEl.innerHTML = '<span style="color:var(--gold)">' + (lang==='ar'
+        ? '⚠️ يتحمله الشريكان فقط (مناصفة 50% لكل منهما). معفي منه المستثمر تماماً 0 DH ولا ينقص من أرباحه.'
+        : '⚠️ Exclusively for the 2 partners (50%/50%). Investor pays 0 DH and this NEVER reduces investor profit.') + '</span>';
+    } else if (resp === 'custom') {
+      expEl.innerHTML = '<span style="color:var(--cyan)">' + (lang==='ar'
+        ? '⚙️ توزيع مخصص حسب النسب المحددة أدناه (يجب أن تساوي 100%).'
+        : '⚙️ Custom allocation according to specified percentages (must sum to 100%).') + '</span>';
+    } else {
+      expEl.innerHTML = '<span>' + (lang==='ar'
+        ? 'مصاريف تشغيلية عامة يتقاسمها الجميع (المستثمر 25%، الشريك الأول 37.5%، الشريك الثاني 37.5%). تخصم قبل حصة المستثمر.'
+        : 'Normal operating expenses shared by everyone (Investor 25% · Partner 1 37.5% · Partner 2 37.5%). Deducted before investor 25% profit.') + '</span>';
+    }
+  }
+  updateReminderAllocationPreview();
+}
+
+function updateReminderAllocationPreview() {
+  const amtInput = document.getElementById('reminderAmount');
+  const amt = +(amtInput ? amtInput.value : 0) || 0;
+  const resp = (document.getElementById('reminderResponsibility') || {}).value || 'all';
+
+  let invAmt = 0, p1Amt = 0, p2Amt = 0;
+  let invTag = '25%', p1Tag = '37.5%', p2Tag = '37.5%';
+
+  if (resp === 'partners') {
+    invAmt = 0;
+    p1Amt = amt * 0.5;
+    p2Amt = amt * 0.5;
+    invTag = (lang==='ar'?'معفي (0%)':'Excluded (0%)');
+    p1Tag = '50%';
+    p2Tag = '50%';
+  } else if (resp === 'custom') {
+    const invPct = parseFloat((document.getElementById('reminderCustomInvestor') || {}).value) || 0;
+    const p1Pct = parseFloat((document.getElementById('reminderCustomPartner1') || {}).value) || 0;
+    const p2Pct = parseFloat((document.getElementById('reminderCustomPartner2') || {}).value) || 0;
+    invAmt = amt * (invPct / 100);
+    p1Amt = amt * (p1Pct / 100);
+    p2Amt = amt * (p2Pct / 100);
+    invTag = invPct + '%';
+    p1Tag = p1Pct + '%';
+    p2Tag = p2Pct + '%';
+  } else {
+    invAmt = amt * 0.25;
+    p1Amt = amt * 0.375;
+    p2Amt = amt * 0.375;
+    invTag = '25%';
+    p1Tag = '37.5%';
+    p2Tag = '37.5%';
+  }
+
+  const prevInvEl = document.getElementById('remPrevInvAmt');
+  const prevP1El = document.getElementById('remPrevP1Amt');
+  const prevP2El = document.getElementById('remPrevP2Amt');
+  const prevInvTagEl = document.getElementById('remPrevInvTag');
+  const prevP1TagEl = document.getElementById('remPrevP1Tag');
+  const prevP2TagEl = document.getElementById('remPrevP2Tag');
+
+  if (prevInvEl) prevInvEl.textContent = fmt(invAmt) + ' DH';
+  if (prevP1El) prevP1El.textContent = fmt(p1Amt) + ' DH';
+  if (prevP2El) prevP2El.textContent = fmt(p2Amt) + ' DH';
+
+  if (prevInvTagEl) {
+    prevInvTagEl.textContent = invTag;
+    if (resp === 'partners') {
+      prevInvTagEl.style.background = 'rgba(46,160,67,0.15)';
+      prevInvTagEl.style.color = 'var(--green)';
+    } else {
+      prevInvTagEl.style.background = 'rgba(88,166,255,0.15)';
+      prevInvTagEl.style.color = 'var(--cyan)';
+    }
+  }
+  if (prevP1TagEl) prevP1TagEl.textContent = p1Tag;
+  if (prevP2TagEl) prevP2TagEl.textContent = p2Tag;
+}
+
+function mapReminderTypeToChargeCategory(type) {
+  if (type === 'rent') return 'rent';
+  if (type === 'bill') return 'electricity';
+  if (type === 'supplier') return 'supplies';
+  return type;
+}
+
 function openReminderModal(id) {
   editingReminderId = id || null;
   document.getElementById('customReminderTypeWrap').style.display = 'none';
@@ -7642,6 +7791,7 @@ function openReminderModal(id) {
 
   if (id) {
     const r = state.reminders.find(x => x.id === id);
+    if (!r) return;
     document.getElementById('reminderTitle').value = r.title;
     // If type is one of predefined, select it. Otherwise it's custom.
     if (REMINDER_TYPES[r.type] && r.type !== 'other') {
@@ -7657,6 +7807,17 @@ function openReminderModal(id) {
     document.getElementById('reminderDueDate').value = r.dueDate;
     document.getElementById('reminderAmount').value = r.amount;
     document.getElementById('reminderNote').value = r.note || '';
+    const resp = r.responsibility || 'all';
+    document.getElementById('reminderResponsibility').value = resp;
+    if (r.customSplit) {
+      document.getElementById('reminderCustomInvestor').value = r.customSplit.investor != null ? r.customSplit.investor : 25;
+      document.getElementById('reminderCustomPartner1').value = r.customSplit.partner1 != null ? r.customSplit.partner1 : 37.5;
+      document.getElementById('reminderCustomPartner2').value = r.customSplit.partner2 != null ? r.customSplit.partner2 : 37.5;
+    } else {
+      document.getElementById('reminderCustomInvestor').value = 25;
+      document.getElementById('reminderCustomPartner1').value = 37.5;
+      document.getElementById('reminderCustomPartner2').value = 37.5;
+    }
     document.getElementById('reminderModalTitle').textContent = lang==='ar'?'تعديل تذكير':'Edit Reminder';
   } else {
     document.getElementById('reminderTitle').value = '';
@@ -7664,12 +7825,18 @@ function openReminderModal(id) {
     document.getElementById('reminderDueDate').value = '';
     document.getElementById('reminderAmount').value = '';
     document.getElementById('reminderNote').value = '';
+    document.getElementById('reminderResponsibility').value = 'all';
+    document.getElementById('reminderCustomInvestor').value = 25;
+    document.getElementById('reminderCustomPartner1').value = 37.5;
+    document.getElementById('reminderCustomPartner2').value = 37.5;
     document.getElementById('reminderModalTitle').textContent = lang==='ar'?'إضافة تذكير':'Add Reminder';
   }
+  onReminderResponsibilityChange();
   document.getElementById('reminderModal').classList.add('active');
 }
 
 function closeReminderModal() {
+  editingReminderId = null;
   document.getElementById('reminderModal').classList.remove('active');
 }
 
@@ -7680,6 +7847,23 @@ async function saveReminder(btnEl) {
   const dueDate = document.getElementById('reminderDueDate').value;
   const amount = +document.getElementById('reminderAmount').value;
   const note = document.getElementById('reminderNote').value.trim();
+  const responsibility = (document.getElementById('reminderResponsibility') || {}).value || 'all';
+  let customSplit = null;
+  if (responsibility === 'custom') {
+    const invVal = parseFloat(document.getElementById('reminderCustomInvestor').value);
+    const p1Val = parseFloat(document.getElementById('reminderCustomPartner1').value);
+    const p2Val = parseFloat(document.getElementById('reminderCustomPartner2').value);
+    customSplit = {
+      investor: isNaN(invVal) ? 0 : invVal,
+      partner1: isNaN(p1Val) ? 0 : p1Val,
+      partner2: isNaN(p2Val) ? 0 : p2Val
+    };
+    const sum = customSplit.investor + customSplit.partner1 + customSplit.partner2;
+    if (Math.abs(sum - 100) > 0.01) {
+      alert(lang==='ar'?'مجموع النسب المخصصة يجب أن يساوي 100% (المجموع الحالي: '+sum+'%)':'Custom split percentages must total 100% (currently: '+sum+'%)');
+      return;
+    }
+  }
 
   if (type === '__custom__') {
     const customName = document.getElementById('customReminderType').value.trim();
@@ -7695,26 +7879,49 @@ async function saveReminder(btnEl) {
     return;
   }
 
+  const wasEditing = !!editingReminderId;
   if (editingReminderId) {
     const r = state.reminders.find(x => x.id === editingReminderId);
-    r.title = title; r.type = type; r.dueDate = dueDate; r.amount = amount; r.note = note;
-    delete r.telegramSent; // allow re-notification on changes
+    if (r) {
+      r.title = title;
+      r.type = type;
+      r.dueDate = dueDate;
+      r.amount = amount;
+      r.note = note;
+      r.responsibility = responsibility;
+      r.customSplit = customSplit;
+      delete r.telegramSent; // allow re-notification on changes
+
+      // If this reminder is already paid and linked to a charge, sync the linked charge too
+      if (r.linkedChargeId) {
+        const linkedCharge = (state.charges || []).find(c => c.id === r.linkedChargeId);
+        if (linkedCharge) {
+          linkedCharge.category = mapReminderTypeToChargeCategory(type);
+          linkedCharge.description = note ? `${title} (${note})` : title;
+          linkedCharge.amount = amount;
+          linkedCharge.responsibility = responsibility;
+          linkedCharge.customSplit = customSplit ? { ...customSplit } : null;
+        }
+      }
+    }
   } else {
     state.reminders.push({
       id: uid(), title, type, dueDate, amount, note,
+      responsibility, customSplit,
       status: 'pending', createdAt: todayStr()
     });
   }
   // IMMEDIATE OPTIMISTIC UI UPDATE
   closeReminderModal();
   renderReminders();
+  renderCharges();
   renderDashboard();
   updateReminderBadge();
   showActionToast(lang === 'ar' ? '✅ تم حفظ التذكير بنجاح' : '✅ Reminder saved successfully', 'success');
 
   // Background sync
   await saveData();
-  notifyEdit(`تذكير: ${title} (${fmt(amount)} درهم)${editingReminderId ? ' (تعديل)' : ''}`, `Reminder: ${title} (${fmt(amount)} DH)${editingReminderId ? ' (edited)' : ''}`);
+  notifyEdit(`تذكير: ${title} (${fmt(amount)} درهم)${wasEditing ? ' (تعديل)' : ''}`, `Reminder: ${title} (${fmt(amount)} DH)${wasEditing ? ' (edited)' : ''}`);
   });
 }
 
@@ -7732,13 +7939,7 @@ async function markReminderPaid(id) {
   r.paidAt = todayStr();
 
   // Auto-create charge linked to this reminder
-  // Map reminder type to charge category
-  let chargeCategory;
-  if (r.type === 'rent') chargeCategory = 'rent';
-  else if (r.type === 'bill') chargeCategory = 'electricity'; // default bill = electricity
-  else if (r.type === 'supplier') chargeCategory = 'supplies';
-  else if (REMINDER_TYPES[r.type]) chargeCategory = r.type; // cheque, other predefined
-  else chargeCategory = r.type; // custom type → use as-is
+  const chargeCategory = mapReminderTypeToChargeCategory(r.type);
 
   // Description includes reminder title + note
   const desc = r.note ? `${r.title} (${r.note})` : r.title;
@@ -7751,6 +7952,8 @@ async function markReminderPaid(id) {
     category: chargeCategory,
     description: desc,
     amount: r.amount,
+    responsibility: r.responsibility || 'all',
+    customSplit: r.customSplit ? { ...r.customSplit } : null,
     fromReminder: r.id  // link back to reminder
   });
   // Link charge to reminder
@@ -7874,12 +8077,23 @@ function renderReminderCard(r) {
   }
 
   const typeName = REMINDER_TYPES[r.type] ? (lang==='ar' ? type.ar : type.en) : r.type;
+  const resp = r.responsibility || 'all';
+  let respBadge;
+  if (resp === 'partners') {
+    respBadge = `<span class="badge" style="font-size:10px;background:rgba(212,165,68,0.15);color:var(--gold);border:1px solid rgba(212,165,68,0.3)">🤝 ${lang==='ar'?'الشركاء فقط (المستثمر معفي)':'Partners Only (Investor 0%)'}</span>`;
+  } else if (resp === 'custom') {
+    const cs = r.customSplit;
+    const csLabel = cs ? ` (${cs.investor}/${cs.partner1}/${cs.partner2}%)` : '';
+    respBadge = `<span class="badge" style="font-size:10px;background:rgba(183,148,246,0.15);color:#b794f6;border:1px solid rgba(183,148,246,0.3)">⚙️ ${lang==='ar'?'مخصص':'Custom Split'}${csLabel}</span>`;
+  } else {
+    respBadge = `<span class="badge" style="font-size:10px;background:rgba(46,160,67,0.15);color:var(--green);border:1px solid rgba(46,160,67,0.3)">👥 ${lang==='ar'?'الجميع (25% / 37.5% / 37.5%)':'All (25/37.5/37.5)'}</span>`;
+  }
 
   return `
     <div class="reminder-card ${status.class}">
       <div class="reminder-icon">${type.icon}</div>
       <div class="reminder-info">
-        <div class="title">${r.title}</div>
+        <div class="title">${r.title} ${respBadge}</div>
         <div class="meta">
           <span>${typeName}</span>
           <span>${metaText}</span>
@@ -7892,7 +8106,7 @@ function renderReminderCard(r) {
           ? `<button class="btn btn-sm" onclick="markReminderPending('${r.id}')" title="${lang==='ar'?'إرجاع':'Undo'}">↩️</button>`
           : `<button class="btn btn-sm btn-primary" onclick="markReminderPaid('${r.id}')">✓ ${lang==='ar'?'مخلص':'Paid'}</button>`
         }
-        <button class="btn btn-sm" onclick="openReminderModal('${r.id}')">✏️</button>
+        <button class="btn btn-sm" onclick="openReminderModal('${r.id}')" title="${lang==='ar'?'تعديل':'Edit'}">✏️ ${lang==='ar'?'تعديل':'Edit'}</button>
         <button class="btn btn-sm btn-danger" onclick="deleteReminder('${r.id}')">🗑️</button>
       </div>
     </div>
@@ -9246,7 +9460,11 @@ function renderCharges() {
         }
       })()}</td>
       <td style="white-space:nowrap">
-        ${(!c.fromReminder && !c.fromCredit) ? `<button class="btn btn-sm" onclick="openChargeModal('${c.id}')" title="${lang==='ar'?'تعديل':'Edit'}">✏️ ${lang==='ar'?'تعديل':'Edit'}</button>` : ''}
+        ${(!c.fromReminder && !c.fromCredit)
+          ? `<button class="btn btn-sm" onclick="openChargeModal('${c.id}')" title="${lang==='ar'?'تعديل':'Edit'}">✏️ ${lang==='ar'?'تعديل':'Edit'}</button>`
+          : (c.fromReminder && !c.fromCredit
+            ? `<button class="btn btn-sm" onclick="openReminderModal('${c.fromReminder}')" title="${lang==='ar'?'تعديل التذكير':'Edit Reminder'}">✏️ ${lang==='ar'?'تعديل':'Edit'}</button>`
+            : '')}
         ${isFixed && !stopped ? `<button class="btn btn-sm" onclick="stopFixedCharge('${c.id}')" title="${lang==='ar'?'وقف التكرار الشهري':'Stop monthly repeat'}">⏹️ ${lang==='ar'?'وقف':'Stop'}</button>` : ''}
         ${isFixed && stopped ? `<button class="btn btn-sm" onclick="resumeFixedCharge('${c.id}')" title="${lang==='ar'?'إرجاع التكرار':'Resume repeat'}">▶️ ${lang==='ar'?'إرجاع':'Resume'}</button>` : ''}
         ${isDaily && !dailyStopped ? `<button class="btn btn-sm" onclick="stopDailyCharge('${c.id}')" title="${lang==='ar'?'وقف اليومي':'Stop daily'}">⏹️ ${lang==='ar'?'وقف':'Stop'}</button>` : ''}
