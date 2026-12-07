@@ -4661,8 +4661,14 @@ function importData(event) {
   const reader = new FileReader();
   reader.onload = async (e) => {
     try {
-      const data = JSON.parse(e.target.result);
-      if (!data || (!data.shifts && !data.staff && !data.charges)) {
+      let data = JSON.parse(e.target.result);
+      // Support full Firebase RTDB export files ({ clubs: { tarfaya: {...}, laayoune: {...} } })
+      if (data && data.clubs && typeof data.clubs === 'object') {
+        const branchKey = currentBranchId || 'tarfaya';
+        const branchData = data.clubs[branchKey] || (branchKey === 'tarfaya' ? data.clubs.jubyclub : data.clubs.jubyclublaayoune);
+        if (branchData) data = branchData;
+      }
+      if (!data || (!data.shifts && !data.staff && !data.charges && !data.reminders)) {
         backupMsg(lang==='ar' ? '✗ الملف لا يحتوي على بيانات صالحة' : '✗ File has no valid data', false);
         return;
       }
@@ -5298,16 +5304,17 @@ async function loadData() {
 
 function migrateState() {
   if (!state) state = {};
-  if (!state.shifts) state.shifts = [];
-  if (!state.staff) state.staff = [];
-  if (!state.advances) state.advances = [];
-  if (!state.charges) state.charges = [];
-  if (!state.absences) state.absences = [];
-  if (!state.reminders) state.reminders = [];
-  if (!state.credits) state.credits = [];
-  if (!state.bonuses) state.bonuses = [];
-  if (!state.payments) state.payments = [];
-  if (!state.debts) state.debts = [];
+  const toArray = (v) => Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
+  state.shifts = toArray(state.shifts);
+  state.staff = toArray(state.staff);
+  state.advances = toArray(state.advances);
+  state.charges = toArray(state.charges);
+  state.absences = toArray(state.absences);
+  state.reminders = toArray(state.reminders);
+  state.credits = toArray(state.credits);
+  state.bonuses = toArray(state.bonuses);
+  state.payments = toArray(state.payments);
+  state.debts = toArray(state.debts);
   
   // Old charges had no type → treat them as normal one-time charges
   if (Array.isArray(state.charges)) {
