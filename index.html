@@ -5261,10 +5261,12 @@ async function loadData() {
     let result = await universalStorage.get(primaryKey);
     let hasShifts = false;
 
+    const hasAnyRecords = (o) => o && ['shifts','staff','charges','reminders','credits','debts'].some(k => Array.isArray(o[k]) ? o[k].length > 0 : (o[k] && typeof o[k] === 'object' && Object.keys(o[k]).length > 0));
+
     if (result && result.value) {
       try {
         const parsed = JSON.parse(result.value);
-        if (parsed && Array.isArray(parsed.shifts) && parsed.shifts.length > 0) {
+        if (hasAnyRecords(parsed)) {
           state = { ...state, ...parsed };
           migrateState();
           hasShifts = true;
@@ -5278,7 +5280,7 @@ async function loadData() {
       if (legacyResult && legacyResult.value) {
         try {
           const parsed = JSON.parse(legacyResult.value);
-          if (parsed && Array.isArray(parsed.shifts) && parsed.shifts.length > 0) {
+          if (hasAnyRecords(parsed)) {
             state = { ...state, ...parsed };
             migrateState();
             hasShifts = true;
@@ -5320,10 +5322,10 @@ function migrateState() {
   if (Array.isArray(state.charges)) {
     state.charges.forEach(c => { if (!c.type) c.type = 'normal'; });
   }
-  // Ensure each credit has a payments array
+  // Ensure each credit has a payments array (preserve Firebase object-map payments)
   if (Array.isArray(state.credits)) {
     state.credits.forEach(c => {
-      if (!Array.isArray(c.payments)) c.payments = [];
+      c.payments = toArray(c.payments);
       if (c.status === 'repaid' && c.payments.length === 0) {
         c.payments.push({
           id: (typeof uid === 'function' ? uid() : String(Date.now())),
@@ -5333,6 +5335,12 @@ function migrateState() {
           note: 'Auto-migrated'
         });
       }
+    });
+  }
+  // Ensure each debt has a payments array (preserve Firebase object-map payments)
+  if (Array.isArray(state.debts)) {
+    state.debts.forEach(d => {
+      d.payments = toArray(d.payments);
     });
   }
   if (!state.settings) state.settings = {};
@@ -5512,6 +5520,7 @@ async function pollForUpdates() {
         state.payments = data.payments || [];
         state.debts = data.debts || [];
         state.settings = data.settings || state.settings;
+        migrateState();
         renderAll();
         showSyncToast(lang==='ar'?'🔄 تحديث فوري من شريك':'🔄 Synced with team member');
       }
